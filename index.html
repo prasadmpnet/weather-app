@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --border: #2d3a4d;
+      --text: #e8eef4;
+      --muted: #8b9cb3;
+      --accent: #5eb8ff;
+      --accent-dim: #3d8fcc;
+      --error: #f07178;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: radial-gradient(ellipse 120% 80% at 50% -20%, #1e3a5f 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 1.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .subtitle a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .subtitle a:hover {
+      text-decoration: underline;
+    }
+
+    form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      font: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-dim);
+      box-shadow: 0 0 0 3px rgba(94, 184, 255, 0.15);
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--muted);
+    }
+
+    button[type="submit"] {
+      padding: 0.75rem 1.25rem;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button[type="submit"]:hover {
+      filter: brightness(1.08);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: none;
+    }
+
+    .error {
+      margin: 0 0 1rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      color: var(--error);
+      background: rgba(240, 113, 120, 0.1);
+      border: 1px solid rgba(240, 113, 120, 0.25);
+      border-radius: 10px;
+      display: none;
+    }
+
+    .error.visible {
+      display: block;
+    }
+
+    .result {
+      display: none;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .location {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem;
+    }
+
+    .region {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+    }
+
+    .temps {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .temp-block {
+      flex: 1;
+      padding: 1rem;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .temp-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .temp-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Weather</h1>
+    <p class="subtitle">
+      Powered by
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      (free, no API key)
+    </p>
+
+    <form id="form" autocomplete="off">
+      <input
+        type="text"
+        id="city"
+        name="city"
+        placeholder="City (e.g. Tokyo)"
+        required
+        maxlength="120"
+        aria-label="City name"
+      />
+      <button type="submit" id="submit">Get weather</button>
+    </form>
+
+    <p class="error" id="error" role="alert"></p>
+
+    <section class="result" id="result" aria-live="polite">
+      <h2 class="location" id="location"></h2>
+      <p class="region" id="region"></p>
+      <div class="temps">
+        <div class="temp-block">
+          <div class="temp-label">Celsius</div>
+          <div class="temp-value" id="celsius"></div>
+        </div>
+        <div class="temp-block">
+          <div class="temp-label">Fahrenheit</div>
+          <div class="temp-value" id="fahrenheit"></div>
+        </div>
+      </div>
+      <p class="meta" id="meta"></p>
+    </section>
+  </main>
+
+  <script>
+    const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
+    const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
+
+    /** WMO Weather interpretation codes (subset) — Open-Meteo uses these */
+    function weatherCodeLabel(code) {
+      const map = {
+        0: "Clear sky",
+        1: "Mainly clear",
+        2: "Partly cloudy",
+        3: "Overcast",
+        45: "Fog",
+        48: "Depositing rime fog",
+        51: "Light drizzle",
+        53: "Drizzle",
+        55: "Dense drizzle",
+        61: "Slight rain",
+        63: "Rain",
+        65: "Heavy rain",
+        71: "Slight snow",
+        73: "Snow",
+        75: "Heavy snow",
+        77: "Snow grains",
+        80: "Slight rain showers",
+        81: "Rain showers",
+        82: "Violent rain showers",
+        85: "Slight snow showers",
+        86: "Heavy snow showers",
+        95: "Thunderstorm",
+        96: "Thunderstorm with slight hail",
+        99: "Thunderstorm with heavy hail",
+      };
+      return map[code] ?? `Weather code ${code}`;
+    }
+
+    function cToF(c) {
+      return (c * 9) / 5 + 32;
+    }
+
+    const form = document.getElementById("form");
+    const cityInput = document.getElementById("city");
+    const submitBtn = document.getElementById("submit");
+    const errorEl = document.getElementById("error");
+    const resultEl = document.getElementById("result");
+    const locationEl = document.getElementById("location");
+    const regionEl = document.getElementById("region");
+    const celsiusEl = document.getElementById("celsius");
+    const fahrenheitEl = document.getElementById("fahrenheit");
+    const metaEl = document.getElementById("meta");
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.add("visible");
+      resultEl.classList.remove("visible");
+    }
+
+    function clearError() {
+      errorEl.textContent = "";
+      errorEl.classList.remove("visible");
+    }
+
+    async function geocodeCity(name) {
+      const params = new URLSearchParams({
+        name: name.trim(),
+        count: "5",
+        language: "en",
+        format: "json",
+      });
+      const res = await fetch(`${GEO_URL}?${params}`);
+      if (!res.ok) throw new Error("Geocoding request failed.");
+      const data = await res.json();
+      if (!data.results?.length) {
+        throw new Error(`No place found for “${name.trim()}”. Try another spelling or add country.`);
+      }
+      return data.results[0];
+    }
+
+    async function fetchWeather(lat, lon) {
+      const params = new URLSearchParams({
+        latitude: String(lat),
+        longitude: String(lon),
+        current: "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+        temperature_unit: "celsius",
+        wind_speed_unit: "kmh",
+      });
+      const res = await fetch(`${WEATHER_URL}?${params}`);
+      if (!res.ok) throw new Error("Weather request failed.");
+      const data = await res.json();
+      const cur = data.current;
+      if (cur?.temperature_2m == null) {
+        throw new Error("Weather data incomplete. Try again.");
+      }
+      return cur;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+      const name = cityInput.value;
+      if (!name.trim()) return;
+
+      submitBtn.disabled = true;
+      try {
+        const place = await geocodeCity(name);
+        const weather = await fetchWeather(place.latitude, place.longitude);
+
+        const c = weather.temperature_2m;
+        const f = cToF(c);
+
+        locationEl.textContent = place.name;
+        const admin = [place.admin1, place.country].filter(Boolean).join(", ");
+        regionEl.textContent = admin || `${place.latitude.toFixed(2)}°, ${place.longitude.toFixed(2)}°`;
+
+        celsiusEl.textContent = `${Math.round(c * 10) / 10}°C`;
+        fahrenheitEl.textContent = `${Math.round(f * 10) / 10}°F`;
+
+        const cond = weatherCodeLabel(weather.weather_code);
+        const hum =
+          weather.relative_humidity_2m != null
+            ? `<strong>${weather.relative_humidity_2m}%</strong> humidity`
+            : "";
+        const wind =
+          weather.wind_speed_10m != null
+            ? `<strong>${Math.round(weather.wind_speed_10m)} km/h</strong> wind`
+            : "";
+        metaEl.innerHTML = [`<strong>${cond}</strong>`, hum, wind].filter(Boolean).join(" · ");
+
+        resultEl.classList.add("visible");
+      } catch (err) {
+        showError(err.message || "Something went wrong.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
