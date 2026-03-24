@@ -25,24 +25,41 @@ python3 -m http.server 8765
 
 Then open `http://127.0.0.1:8765/`.
 
-## GitHub Pages hosting
+## Repository
 
-1. Create a new empty repository on GitHub (e.g. `weather-app-pages`).
-2. From this folder on your machine:
+- **GitHub profile:** [github.com/prasadmpnet](https://github.com/prasadmpnet)
+- **This project repo:** [github.com/prasadmpnet/weather-app](https://github.com/prasadmpnet/weather-app)
 
-   ```bash
-   cd /Users/prasadprabhu/Documents/weather-app-pages
-   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-   git branch -M main
-   git push -u origin main
-   ```
+## Create the repo on GitHub (one-time)
 
-3. On GitHub: **Settings → Pages → Build and deployment → Source**: choose **Deploy from a branch**, branch **main**, folder **`/` (root)**.
-4. After a minute, the site will be at:
+GitHub repository names cannot contain spaces; use **`weather-app`**.
 
-   `https://YOUR_USERNAME.github.io/YOUR_REPO/`
+1. While signed in as **prasadmpnet**, open **[github.com/new](https://github.com/new)**.
+2. **Repository name:** `weather-app`
+3. Choose **Public**.
+4. Do **not** add a README, `.gitignore`, or license (this folder already has them).
+5. Click **Create repository**.
 
-   (GitHub shows the exact URL on the Pages settings screen.)
+## Push this code and enable Pages
+
+From your machine:
+
+```bash
+cd /Users/prasadprabhu/Documents/weather-app-pages
+git remote add origin https://github.com/prasadmpnet/weather-app.git
+git branch -M main
+git push -u origin main
+```
+
+If `git remote add` says the remote already exists, use:
+
+`git remote set-url origin https://github.com/prasadmpnet/weather-app.git`
+
+Then on GitHub: **Settings → Pages → Build and deployment → Source** → **Deploy from a branch** → branch **`main`**, folder **`/` (root)** → Save.
+
+Live app URL (after Pages builds):
+
+**https://prasadmpnet.github.io/weather-app/**
 
 ## Limitations
 
